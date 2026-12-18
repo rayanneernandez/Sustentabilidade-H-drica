@@ -1,0 +1,75 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sustentabilidade SGB-CPRM · Importar</title>
+<link rel="stylesheet" href="/css/app.css">
+<style>
+.pg{padding:16px 0 0;border-bottom:1px solid var(--card-b);margin-bottom:14px}
+.pg h1{font-family:var(--disp);font-size:22px;color:#0a3a55}
+.pg p{color:var(--mut);margin-top:2px;font-size:13.5px;padding-bottom:10px}
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;align-items:start}
+@media(max-width:980px){.two{grid-template-columns:1fr}}
+.card{padding:18px}.card .sub{margin-bottom:10px}
+.dz{border:2px dashed #8fb4c8;border-radius:10px;padding:34px 20px;text-align:center;cursor:pointer;transition:.25s;background:#0b6e990a}
+.dz:hover,.dz.over{background:#0b6e991f;border-color:var(--acc);}
+.dz .ic{display:none}
+.dz b{font-family:var(--disp);font-size:18px;display:block;margin:0 0 4px}
+.dz span{color:var(--mut);font-size:14px}
+.opts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin:16px 0}
+@media(max-width:700px){.opts{grid-template-columns:1fr}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+@media(max-width:700px){.stats{grid-template-columns:1fr 1fr}}
+.stats div{background:#f1f5f9;border:1px solid var(--card-b);border-radius:8px;padding:12px 14px}
+.stats b{display:block;font-family:var(--disp);font-size:24px}.stats span{font-size:12px;color:var(--mut)}
+.pv{max-height:340px;overflow:auto;border-radius:12px}
+.err{color:#fda4af;font-size:13px;margin-top:8px;line-height:1.5}
+.code{display:flex;gap:8px;align-items:center;background:#f1f5f9;border:1px solid var(--card-b);border-radius:8px;padding:7px 10px;font-family:Consolas,monospace;font-size:12.5px;word-break:break-all;margin:4px 0 10px}
+.code span{flex:1}
+ol{padding-left:20px;color:var(--mut);font-size:13px;line-height:1.55}ol b{color:var(--tx)}
+.step{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#0b6e9926;color:var(--acc);font-size:13px;font-weight:700;margin-right:8px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="pg reveal"><h1>Importar &amp; integrar</h1><p>Traga os dados de uma planilha Excel — ou conecte o Power BI / Excel direto neste sistema.</p></section>
+  <div class="two">
+    <div style="display:grid;gap:14px;align-content:start">
+    <div class="card reveal">
+      <h3><span class="step">1</span>Importar planilha</h3><div class="sub">Aceita .xlsx, .xls e .csv — formato “largo” (unidade × meses, igual ao Power BI) ou “longo” (uma linha por lançamento).</div>
+      <div class="dz" id="dz"><div class="ic"></div><b>Arraste a planilha aqui</b><span>ou clique para escolher o arquivo</span><input type="file" id="file" accept=".xlsx,.xls,.csv" hidden></div>
+      <div id="after" hidden>
+        <div class="opts">
+          <div><label>Aba da planilha</label><select id="sheet"></select></div>
+          <div><label>Ano (se a planilha não tiver coluna Ano)</label><input type="number" id="anoDef" min="2000" max="2100"></div>
+          <div><label>Envios repetidos (formulário)</label><select id="dup"><option value="somar">Somar (igual ao Power BI)</option><option value="ultimo">Usar o mais recente</option></select></div>
+          <div><label>Modo</label><select id="modo"><option value="merge">Mesclar (adiciona/atualiza)</option><option value="substituirAno">Substituir o(s) ano(s) do arquivo</option></select></div>
+        </div>
+        <div class="stats" id="stats"></div>
+        <div class="pv"><table class="t"><thead><tr><th>Ano</th><th>Mês</th><th>Unidade</th><th class="n">m³</th><th class="n">Colab.</th></tr></thead><tbody id="pv"></tbody></table></div>
+        <div class="err" id="errs"></div>
+        <div style="display:flex;gap:10px;margin-top:16px"><button class="btn" id="go">Confirmar importação</button><button class="btn ghost" id="cancel">Cancelar</button></div>
+      </div>
+    </div>
+      <div class="card reveal" style="animation-delay:.1s"><h3>Modelos de planilha</h3><div class="sub">Baixe, preencha e importe ao lado.</div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn sm ghost" id="tplWide">Modelo largo (meses em colunas)</button><button class="btn sm ghost" id="tplLong">Modelo longo (1 linha = 1 lançamento)</button><button class="btn sm ghost" id="expAll">Exportar dados atuais (.xlsx)</button></div>
+        <p style="font-size:12.5px;color:var(--mut);margin-top:10px;line-height:1.5">Colunas aceitas: <b>Unidade</b>, <b>Ano</b>, <b>Janeiro…Dezembro</b> (largo) ou <b>Mês</b> + <b>Consumo</b> (longo), e <b>Colaboradores</b> (opcional). Linhas “Total” são ignoradas.</p></div>
+    </div>
+    <div style="display:grid;gap:14px;align-content:start">
+      <div class="card reveal" style="animation-delay:.18s"><h3><span class="step">2</span>Integrar com Power BI / Excel</h3><div class="sub">O sistema publica os dados em tempo real:</div>
+        <label>CSV (Excel / Power BI)</label><div class="code"><span id="u1"></span><button class="btn sm ghost" data-c="u1">Copiar</button></div>
+        <label>JSON (Power BI / apps)</label><div class="code"><span id="u2"></span><button class="btn sm ghost" data-c="u2">Copiar</button></div>
+        <ol><li><b>Power BI Desktop</b> → Obter dados → <b>Web</b> → cole o link CSV → Carregar.</li>
+          <li><b>Excel</b> → Dados → <b>Da Web</b> → cole o link → Atualizar Tudo quando quiser.</li>
+          <li>Colunas: <b>ano, mes, unidade, consumo_m3, colaboradores</b>. No Power BI Service (nuvem) o sistema precisa estar hospedado online.</li></ol></div>
+    </div>
+  </div>
+</main>
+<script src="/vendor/xlsx.full.min.js"></script>
+<script src="/js/common.js"></script>
+<script src="/js/importar.js"></script>
+</body>
+</html>
+
+

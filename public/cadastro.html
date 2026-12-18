@@ -1,0 +1,123 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sustentabilidade SGB-CPRM · Cadastro</title>
+<link rel="stylesheet" href="/css/app.css">
+<style>
+.pg{display:flex;justify-content:space-between;align-items:flex-end;gap:10px 24px;flex-wrap:wrap;padding:16px 0 0;border-bottom:1px solid var(--card-b);margin-bottom:14px}
+.pg h1{font-family:var(--disp);font-size:22px;letter-spacing:-.01em;color:#0a3a55}
+.pg p{color:var(--mut);margin-top:2px;font-size:13.5px;padding-bottom:10px}
+.tabs{display:flex;gap:0;margin:0}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;color:var(--mut);padding:10px 16px;font:inherit;font-size:14px;cursor:pointer}
+.tabs button:hover{color:var(--acc)}
+.tabs button.on{color:var(--acc);border-bottom-color:var(--acc);font-weight:600}
+.pane{display:none}.pane.on{display:block;animation:up .5s both}
+.bar{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.flt{display:flex;gap:10px;flex-wrap:wrap}.flt input,.flt select{padding:8px 11px;font-size:14px}.flt label{margin-bottom:4px;font-size:11px}
+.bar .btn{padding:10px 18px}
+.modal{position:fixed;inset:0;z-index:80;background:rgba(10,30,45,.55);backdrop-filter:blur(3px);display:grid;place-items:center;padding:20px}
+.modal[hidden]{display:none}
+.mbox{width:min(560px,100%);padding:22px 24px 24px;animation:pop .2s ease both;box-shadow:0 30px 70px -20px rgba(0,0,0,.5)}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}}
+.mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.mhead h2{font-family:var(--disp);font-size:19px;color:#0a3a55}
+.mx{width:34px;height:34px;border-radius:8px;border:0;background:#eef3f7;color:var(--mut);font-size:22px;line-height:1;cursor:pointer}.mx:hover{background:#e0e9f0;color:var(--tx)}
+.mform{display:grid;grid-template-columns:1fr 1fr;gap:14px}.mform .full{grid-column:1/-1}
+.mform .exw{display:flex;align-items:flex-end}
+.mform input:disabled,.mform select:disabled{background:#f1f5f9;color:var(--mut)}
+.macts{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.ib{width:32px;height:32px;border-radius:8px;border:1px solid var(--card-b);background:#fff;color:var(--mut);cursor:pointer;display:inline-grid;place-items:center;transition:.15s}
+.ib:hover{color:var(--acc);border-color:var(--acc)}.ib.dng:hover{color:var(--bad);border-color:#e7b4b7;background:#fdf1f1}
+td.ob{max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut)}
+.nm2{color:var(--mut);font-size:12.5px;margin-left:6px}
+@media(max-width:560px){.mform{grid-template-columns:1fr}}
+.card .sub{margin-bottom:10px}
+.gridwrap{overflow:auto;max-height:calc(100vh - 262px);min-height:220px;border-radius:10px}
+.gridwrap input{padding:7px 8px;font-size:13.5px;text-align:right;min-width:62px;border-radius:8px}
+.gridwrap input.dirty{border-color:var(--warn);background:#d9770618}
+#gt td:first-child,#gt th:first-child{position:sticky;left:0;background:#fff;z-index:2;font-weight:600;white-space:nowrap}
+#gt th:first-child{z-index:3}
+.hint{font-size:12.5px;color:var(--mut);margin-top:10px;line-height:1.5}
+.mini{display:grid;gap:6px}
+.mini .m{display:flex;justify-content:space-between;gap:10px;padding:7px 12px;border-radius:6px;background:#f5f8fb;border:1px solid var(--card-b);font-size:13px}
+.big{font-family:var(--disp);font-size:42px;font-weight:700}
+/* visual compacto */
+.wrap{max-width:1180px}
+.pg{padding-top:10px;margin-bottom:10px}.pg h1{font-size:19px}.pg p{font-size:12.5px;padding-bottom:6px}
+.tabs button{padding:8px 14px;font-size:13px}
+.card{padding:14px 16px}
+.bar{margin-bottom:8px}.bar .btn{padding:8px 14px;font-size:13px}
+.flt input,.flt select{padding:6px 9px;font-size:13px}.flt label{font-size:10.5px;margin-bottom:3px}
+table.t{font-size:12.5px}
+table.t th{padding:7px 10px;font-size:10.5px}
+table.t td{padding:4px 10px}
+.ib{width:26px;height:26px;border-radius:7px}.ib svg{width:14px;height:14px}
+.nm2{font-size:11.5px}
+td.ob{max-width:240px}
+.gridwrap input{padding:4px 6px;font-size:12.5px;min-width:56px}
+.hint{font-size:12px;margin-top:6px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="pg reveal"><div><h1>Cadastro de consumo</h1><p>Lance o consumo de água (m³) por unidade e mês. Tudo aparece no painel na hora.</p></div>
+  <div class="tabs" id="tabs">
+    <button data-p="reg" class="on">Lançamentos</button>
+    <button data-p="grade">Grade rápida do ano</button>
+    <button data-p="uni">Unidades</button>
+  </div></section>
+
+  <div class="pane on" id="p-reg"><div class="card" style="padding:16px 18px">
+    <div class="bar">
+      <div class="flt">
+        <div style="width:110px"><label>Ano</label><select id="rAno"></select></div>
+        <div style="width:170px"><label>Unidade</label><select id="rUn"></select></div>
+        <div style="width:220px"><label>Buscar</label><input id="rQ" placeholder="unidade, observação…"></div>
+      </div>
+      <button class="btn" id="novo" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Novo lançamento</button>
+    </div>
+    <div class="gridwrap"><table class="t"><thead><tr><th>Ano</th><th>Mês</th><th>Unidade</th><th class="n">Consumo (m³)</th><th class="n">Colab.</th><th>Observação</th><th style="width:92px"></th></tr></thead><tbody id="rb"></tbody></table></div>
+    <div class="hint" id="rc"></div>
+  </div></div>
+
+  <div class="pane" id="p-grade"><div class="card">
+    <div style="display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px">
+      <div style="width:140px"><label>Ano</label><input type="number" id="gAno"></div>
+      <div style="width:200px"><label>Adicionar unidade</label><input id="gNew" placeholder="Ex.: SUREG-RE"></div>
+      <button class="btn ghost" id="gAdd">+ Linha</button>
+      <button class="btn" id="gSave" style="margin-left:auto">Salvar alterações</button>
+    </div>
+    <div class="gridwrap"><table class="t" id="gt"></table></div>
+    <p class="hint">Preencha como numa planilha. Células alteradas ficam em amarelo. Esvaziar uma célula existente <b>remove</b> o lançamento.</p>
+  </div></div>
+
+  <div class="pane" id="p-uni"><div class="card">
+    <h3>Unidades cadastradas</h3><div class="sub">Dê um nome por extenso e registre observações (aparecem no painel).</div>
+    <div class="gridwrap"><table class="t"><thead><tr><th>Código</th><th>Nome completo</th><th>Observação</th></tr></thead><tbody id="ub"></tbody></table></div>
+    <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><input id="uNew" placeholder="Nova unidade (código)" style="max-width:240px"><button class="btn ghost" id="uAdd">+ Adicionar</button><button class="btn" id="uSave" style="margin-left:auto">Salvar unidades</button></div>
+  </div></div>
+</main>
+<div class="modal" id="modal" hidden>
+  <div class="mbox card" role="dialog" aria-modal="true" aria-labelledby="mt">
+    <div class="mhead"><h2 id="mt">Novo lançamento</h2><button class="mx" id="mclose" type="button" aria-label="Fechar">×</button></div>
+    <form class="mform" id="f">
+      <div><label>Ano</label><input type="number" id="ano" min="2000" max="2100" required></div>
+      <div><label>Mês</label><select id="mes"></select></div>
+      <div><label>Unidade</label><input id="un" list="ul" placeholder="Ex.: SUREG-BH" required autocomplete="off"><datalist id="ul"></datalist></div>
+      <div><label>Consumo (m³)</label><input id="cons" inputmode="decimal" placeholder="0,00" required></div>
+      <div><label>Colaboradores (opcional)</label><input id="colab" type="number" min="0" placeholder="para o per capita"></div>
+      <div class="exw"><span id="ex" class="hint" style="margin:0"></span></div>
+      <div class="full"><label>Observação (opcional)</label><input id="obs" maxlength="300" placeholder="Ex.: leitura estimada, vazamento corrigido…"></div>
+      <div class="full macts"><button class="btn" id="sv" type="submit">Salvar</button><button class="btn ghost" id="sv2" type="submit">Salvar e adicionar outro</button><button class="btn ghost" id="mcancel" type="button" style="margin-left:auto">Cancelar</button></div>
+    </form>
+  </div>
+</div>
+
+<script src="/js/common.js"></script>
+<script src="/js/cadastro.js"></script>
+</body>
+</html>
+
+
