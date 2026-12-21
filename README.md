@@ -37,3 +37,15 @@ Login/perfis, hospedagem online (para o Power BI Service), outros indicadores (e
 
 - `GET /api/consumo.xlsx` gera um Excel pronto para apresentar (abas: Resumo, uma aba por ano com totais por unidade e mês, e Base de dados com filtro). Gerado por `lib/xlsx.js` (sem dependências). O CSV continua em `/api/consumo.csv` para integração com o Power BI.
 
+
+## Banco de dados: Supabase (opcional)
+
+Sem configuração, o sistema roda em modo **mock**: usa `data/seed.json` e grava em `data/db.json` (local) ou em `/tmp` (Vercel, some quando a função reinicia).
+
+Para guardar de verdade no Supabase:
+
+1. No Supabase, abra **SQL Editor**, cole o conteúdo de `supabase/schema.sql` e execute.
+2. Na Vercel, em **Settings > Environment Variables**, crie:
+   - `SUPABASE_URL` (Project Settings > API > Project URL)
+   - `SUPABASE_SERVICE_ROLE_KEY` (Project Settings > API > `service_role`; **só no servidor, nunca no navegador**)
+3. Faça um novo deploy. Na primeira chamada, o banco vazio recebe os 746 lançamentos do `seed.json`.
