@@ -306,6 +306,20 @@ function renderInsights(items) {
 
 // ---------- interações: área de toque, ampliar, tela cheia ----------
 function enhance() {
+  // colunas de hover: o tooltip aparece em qualquer ponto da coluna do mês, não só na bolinha
+  $$('svg.ch[data-cols]').forEach(svg => {
+    const cols = new Map();
+    svg.querySelectorAll('circle.dot[data-tip]').forEach(d => { const k = (+d.getAttribute('cx')).toFixed(1); (cols.get(k) || cols.set(k, []).get(k)).push(d.dataset.tip); });
+    const xs = [...cols.keys()].map(Number).sort((p, q) => p - q);
+    if (xs.length < 2 || [...cols.values()].some(t => new Set(t).size > 3)) return;   // muitas séries na mesma coluna: mantém só as bolinhas
+    const vb = svg.viewBox.baseVal, H = vb && vb.height ? vb.height : svg.clientHeight, NS = 'http://www.w3.org/2000/svg';
+    xs.forEach((x, i) => {
+      const l = i ? (xs[i - 1] + x) / 2 : x - (xs[1] - x) / 2, r = i < xs.length - 1 ? (x + xs[i + 1]) / 2 : x + (x - xs[i - 1]) / 2;
+      const rc = document.createElementNS(NS, 'rect');
+      rc.setAttribute('x', l); rc.setAttribute('y', 0); rc.setAttribute('width', r - l); rc.setAttribute('height', H); rc.setAttribute('fill', 'transparent');
+      rc.setAttribute('data-tip', [...new Set(cols.get(x.toFixed(1)))].join('<div style="margin-top:7px"></div>')); rc.style.cursor = 'pointer'; svg.appendChild(rc);
+    });
+  });
   $$('svg.ch circle.dot[data-tip]').forEach(c => { const h = c.cloneNode(false); h.removeAttribute('class'); h.setAttribute('r', 15); h.setAttribute('fill', 'transparent'); h.setAttribute('stroke', 'none'); h.style.cursor = 'pointer'; c.style.pointerEvents = 'none'; c.after(h); });
   $$('.card').forEach(card => {
     if (card.querySelector('.xbtn') || card.classList.contains('tank') || card.classList.contains('kpi') || card.classList.contains('filters') || !card.querySelector('svg.ch, .hm, .rk, table.t, .ins')) return;

@@ -247,7 +247,7 @@ function chartMonthly(C, meta) {
   }
   if (meta && S.mode !== 'lines') body += `<line x1="${L}" x2="${W - R}" y1="${Y(meta / 12)}" y2="${Y(meta / 12)}" stroke="#d97706" stroke-dasharray="7 6" stroke-width="1.6"/><text x="${L + 6}" y="${Y(meta / 12) - 6}" style="fill:#d97706">meta mensal ≈ ${nf(meta / 12)} m³</text>`;
   const leg = S.mode !== 'total' ? `<div class="leg">${C.units.map(u => `<span><i style="background:${unitColor(ul, u)}"></i>${esc(u)}</span>`).join('')}</div>` : '';
-  return `<svg class="ch" viewBox="0 0 ${W} ${H}">${g}${body}</svg>${leg}`;
+  return `<svg class="ch" data-cols="1" viewBox="0 0 ${W} ${H}">${g}${body}</svg>${leg}`;
 }
 
 function donut(C) {
@@ -290,7 +290,7 @@ function compare(C) {
   const cols = ['#7c3aed', '#d97706', '#0f8a6d', '#0b6e99', '#c0262d'];
   const lines = ser.map(([a, t], k) => { const c = cols[(k + (anos.length > 4 ? 0 : 4 - anos.length + 1)) % cols.length] || '#0b6e99'; const col = a === S.ano ? '#0b6e99' : c; const ms = t.map((v, m) => v != null ? m : -1).filter(m => m > 0);
     return `<path d="${smooth(ms.map(m => [X(m), Y(t[m])]))}" fill="none" stroke="${col}" stroke-width="${a === S.ano ? 3 : 2}" ${a === S.ano ? '' : 'stroke-dasharray="5 5"'}/>` + ms.map(m => `<circle class="dot" cx="${X(m)}" cy="${Y(t[m])}" r="3.5" fill="${col}" data-tip="<b>${a}</b> · ${MESES[m - 1]}<br>${nf(t[m])} m³"/>`).join(''); }).join('');
-  return `<h3>Comparativo anual</h3><div class="sub">Total mensal de cada ano (unidades filtradas)</div><svg class="ch" viewBox="0 0 ${W} ${H}">${g}${lines}</svg>
+  return `<h3>Comparativo anual</h3><div class="sub">Total mensal de cada ano (unidades filtradas)</div><svg class="ch" data-cols="1" viewBox="0 0 ${W} ${H}">${g}${lines}</svg>
     <div class="leg">${ser.map(([a], k) => `<span><i style="background:${a === S.ano ? '#0b6e99' : cols[(k + (anos.length > 4 ? 0 : 4 - anos.length + 1)) % cols.length]}"></i>${a}</span>`).join('')}</div>`;
 }
 
