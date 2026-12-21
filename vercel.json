@@ -1,0 +1,11 @@
+{
+  "outputDirectory": "public",
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index" },
+    { "source": "/painel", "destination": "/index.html" }
+  ],
+  "functions": {
+    "api/index.js": { "includeFiles": "{data/seed.json,lib/**}" }
+  }
+}

@@ -33,18 +33,37 @@ function seed() {
 const mk = (ano, mes, unidade, consumo, colaboradores = null, obs = '') =>
   ({ id: `${ano}-${String(mes).padStart(2, '0')}-${unidade}`, ano, mes, unidade, consumo, colaboradores, obs, atualizadoEm: new Date().toISOString() });
 
+// ---------- armazenamento ----------
+// 1) Redis REST (Upstash / Vercel KV) quando as variáveis de ambiente existem  -> dados permanentes na nuvem
+// 2) arquivo data/db.json (uso local, iniciar.bat)
+// 3) /tmp (Vercel sem banco: funciona para demonstração, mas os dados somem quando a função reinicia)
+const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+const REDIS_KEY = 'sgb_consumo_agua_db';
+const TMP_FILE = path.join(os.tmpdir(), 'sgb-consumo-db.json');
+async function redis(cmd) {
+  const r = await fetch(REDIS_URL, { method: 'POST', headers: { Authorization: 'Bearer ' + REDIS_TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify(cmd) });
+  const j = await r.json(); if (j.error) throw new Error(j.error); return j.result;
+}
 let db;
-function load() {
-  try { db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8')); }
-  catch { db = seed(); save(); }
+async function load() {
+  if (REDIS_URL && REDIS_TOKEN) {
+    const s = await redis(['GET', REDIS_KEY]);
+    if (s) db = JSON.parse(s); else { db = seed(); await save(); }
+  } else if (!db) {
+    for (const f of [DB_FILE, TMP_FILE]) { try { db = JSON.parse(fs.readFileSync(f, 'utf8')); break; } catch {} }
+    if (!db) { db = seed(); await save(); }
+  }
   db.config ||= { metas: {}, unidades: {} };
   db.config.metas ||= {}; db.config.unidades ||= {};
 }
-function save() {
-  fs.mkdirSync(path.dirname(DB_FILE), { recursive: true });
-  const tmp = DB_FILE + '.tmp';
-  fs.writeFileSync(tmp, JSON.stringify(db, null, 2));
-  fs.renameSync(tmp, DB_FILE);
+async function save() {
+  if (REDIS_URL && REDIS_TOKEN) return redis(['SET', REDIS_KEY, JSON.stringify(db)]);
+  const txt = JSON.stringify(db, null, 2);
+  for (const f of [DB_FILE, TMP_FILE]) {
+    try { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f + '.tmp', txt); fs.renameSync(f + '.tmp', f); return; } catch {}
+  }
+  console.error('Não foi possível gravar os dados em disco; mantidos só na memória.');
 }
 
 // ---------- validação ----------
@@ -73,6 +92,10 @@ const send = (res, code, body, type = 'application/json; charset=utf-8', extra =
   res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body));
 };
 const readBody = req => new Promise((ok, no) => {
+  // na Vercel o corpo já vem lido em req.body
+  if (req.body !== undefined && req.body !== null) {
+    try { const b = req.body; return ok(Buffer.isBuffer(b) ? JSON.parse(b.toString('utf8') || '{}') : typeof b === 'string' ? JSON.parse(b || '{}') : b); } catch { return no(new Error('JSON inválido')); }
+  }
   let s = ''; req.on('data', c => { s += c; if (s.length > 20e6) { req.destroy(); no(new Error('grande demais')); } });
   req.on('end', () => { try { ok(s ? JSON.parse(s) : {}); } catch { no(new Error('JSON inválido')); } });
 });
@@ -95,7 +118,7 @@ async function api(req, res, url) {
     return send(res, 200, buildXlsx(db), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', { 'Content-Disposition': 'attachment; filename="AquaGestao_consumo_agua.xlsx"' });
   }
   if (p === '/api/consumo' && m === 'POST') {
-    const status = upsert(clean(await readBody(req))); save();
+    const status = upsert(clean(await readBody(req))); await save();
     return send(res, 200, { ok: true, status });
   }
   if (p === '/api/consumo/bulk' && m === 'POST') {
@@ -109,12 +132,12 @@ async function api(req, res, url) {
       const id = `${d.ano}-${String(d.mes).padStart(2, '0')}-${String(d.unidade).toUpperCase()}`;
       const n = db.registros.length; db.registros = db.registros.filter(r => r.id !== id); removidos += n - db.registros.length;
     });
-    save();
+    await save();
     return send(res, 200, { ok: true, novos, atualizados, removidos, erros });
   }
   if (p.startsWith('/api/consumo/') && m === 'DELETE') {
     const id = decodeURIComponent(p.slice('/api/consumo/'.length));
-    const n = db.registros.length; db.registros = db.registros.filter(r => r.id !== id); save();
+    const n = db.registros.length; db.registros = db.registros.filter(r => r.id !== id); await save();
     return send(res, 200, { ok: true, removidos: n - db.registros.length });
   }
   if (p === '/api/config' && m === 'GET') return send(res, 200, db.config);
@@ -122,7 +145,7 @@ async function api(req, res, url) {
     const b = await readBody(req);
     if (b.metas) db.config.metas = b.metas;
     if (b.unidades) db.config.unidades = b.unidades;
-    save(); return send(res, 200, { ok: true });
+    await save(); return send(res, 200, { ok: true });
   }
   return send(res, 404, { erro: 'rota não encontrada' });
 }
@@ -139,12 +162,16 @@ function serveStatic(req, res, url) {
   });
 }
 
-load();
-http.createServer(async (req, res) => {
+async function handler(req, res) {
   const url = new URL(req.url, 'http://x');
-  try { url.pathname.startsWith('/api/') ? await api(req, res, url) : serveStatic(req, res, url); }
-  catch (e) { send(res, 400, { erro: e.message }); }
-}).listen(PORT, '0.0.0.0', () => {
+  try {
+    if (url.pathname.startsWith('/api/')) { await load(); await api(req, res, url); }
+    else serveStatic(req, res, url);
+  } catch (e) { send(res, 400, { erro: e.message }); }
+}
+module.exports = handler;   // Vercel usa esta função; localmente o servidor abaixo é iniciado
+
+if (require.main === module) http.createServer(handler).listen(PORT, '0.0.0.0', () => {
   console.log(`\n  Sustentabilidade SGB-CPRM rodando!\n`);
   console.log(`  Painel .......... http://localhost:${PORT}/`);
   console.log(`  Cadastro ........ http://localhost:${PORT}/cadastro`);
