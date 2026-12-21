@@ -215,6 +215,8 @@ function serveStatic(req, res, url) {
 
 async function handler(req, res) {
   const url = new URL(req.url, 'http://x');
+  // Vercel: o vercel.json reescreve /api/* para /api/index?path=...; aqui recuperamos o caminho original
+  if (url.pathname === '/api/index' && url.searchParams.has('path')) { url.pathname = '/api/' + url.searchParams.get('path'); url.searchParams.delete('path'); }
   try {
     if (url.pathname.startsWith('/api/')) await api(req, res, url);
     else serveStatic(req, res, url);
