@@ -104,7 +104,7 @@ function render() {
   </div>
   <div class="row r3">
     <div class="card reveal"><h3>Ranking de unidades</h3><div class="sub">Total no período, em m³</div>${ranking(C)}</div>
-    <div class="card reveal"><h3>Inteligência do painel</h3><div class="sub">Análise automática por regras estatísticas · roda no seu navegador, sem IA externa</div>${renderInsights(EN)}</div>
+    <div class="card reveal"><h3>Inteligência do painel</h3><div class="sub">Análise automática por regras estatísticas</div>${renderInsights(EN)}</div>
   </div>
   ${C.perCap != null ? `<div class="card reveal" style="margin-top:18px">${perCapita(C)}</div>` : ''}
 
