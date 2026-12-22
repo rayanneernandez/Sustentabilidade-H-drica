@@ -76,7 +76,7 @@ function shell(active) {
   document.body.insertAdjacentHTML('afterbegin', `
   <button class="abrir noprint" type="button" aria-label="Abrir menu">☰</button>
   <aside class="side noprint">
-    <div class="side-top"><a class="logo" href="/" aria-label="Início">${svg(GOTA)}</a><div class="nome" title="${NOME_PAINEL}"><b>SGB Água &amp; Valor Social</b><small>${NOME_PAINEL}</small></div>
+    <div class="side-top"><a class="logo" href="/" aria-label="Início">${svg(GOTA)}</a><div class="nome" title="${NOME_PAINEL}"><small>Dashboard SGB</small><b>Água &amp; Valor Social</b></div>
       <button class="recolher" type="button" title="Recolher ou expandir o menu">${svg('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/>')}</button></div>
     <nav class="side-nav"></nav>
     <div class="side-foot">${botoesTema()}<div class="quem"></div><button class="lnk" type="button" id="minhaSenha"><span>Trocar senha</span></button><button class="lnk" type="button" id="sair" title="Sair do sistema">${svg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>')} <span>Sair do sistema</span></button></div>
