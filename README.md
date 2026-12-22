@@ -49,3 +49,14 @@ Para guardar de verdade no Supabase:
    - `SUPABASE_URL` (Project Settings > API > Project URL)
    - `SUPABASE_SERVICE_ROLE_KEY` (Project Settings > API > `service_role`; **só no servidor, nunca no navegador**)
 3. Faça um novo deploy. Na primeira chamada, o banco vazio recebe os 746 lançamentos do `seed.json`.
+
+## Acesso, perfis e log
+- Todo o sistema exige login. Só o **Administrador** cadastra usuários e perfis; cada perfil define, por tela, quem vê, cria, edita e exclui.
+- Enquanto não houver Supabase nem `ADMIN_EMAIL`, vale a conta master provisória definida em `server.js` (senha fraca: troque antes de usar com dados reais).
+- Publicado (Vercel): defina `ADMIN_EMAIL`, `ADMIN_PASSWORD` (8+ caracteres) e `SESSION_SECRET` nas variáveis de ambiente.
+- Power BI / Excel: use os links com chave mostrados em Importar e Integrar.
+- Usuários, perfis e log só ficam salvos para sempre com o Supabase configurado (rode `supabase/schema.sql`).
+
+## Energia, papel, reciclagem e valor social
+- `data/temas.json` é gerado por `python tools/build-temas.py planilha.xlsx` (sem e-mails).
+- `data/valor.json` traz as tabelas da dissertação usadas na página Valor Social.

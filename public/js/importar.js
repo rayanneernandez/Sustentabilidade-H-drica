@@ -7,8 +7,11 @@ const toNum = v => { if (v == null || v === '') return null; if (typeof v === 'n
 (function init() {
   shell('/importar');
   $('#anoDef').value = new Date().getFullYear();
-  $('#u1').textContent = location.origin + '/api/consumo.csv';
-  $('#u2').textContent = location.origin + '/api/consumo';
+  // os links levam uma chave só de leitura, para o Power BI ler sem usuário e senha
+  API.j('/api/chave').then(({ chave }) => {
+    $('#u1').textContent = location.origin + '/api/consumo.csv?chave=' + chave;
+    $('#u2').textContent = location.origin + '/api/consumo?chave=' + chave;
+  });
   $$('[data-c]').forEach(b => b.onclick = () => { navigator.clipboard.writeText($('#' + b.dataset.c).textContent); toast('Link copiado!'); });
   const dz = $('#dz'), fi = $('#file');
   dz.onclick = () => fi.click(); fi.onchange = () => fi.files[0] && load(fi.files[0]);
@@ -73,9 +76,23 @@ function parseForm(aoa, h) {
   const cU = col(/unidade regional/), cT = col(/tipo de cadastro/), cTs = col(/carimbo/), cV = col(/consumo.*m3|consumo.*m³/);
   const cD = [col(/^competencia1$/), col(/^competencia$/)].filter(i => i >= 0);
   const somar = ($('#dup')?.value || 'somar') === 'somar', errors = [], best = new Map(); let outros = 0, reenvios = 0;
+  // energia, impressões e reciclagem: cada tema tem suas colunas de data e quantidade
+  const temas = new Map();
+  const MAPA = [[/energia/, 'energia', /^competencia$/, /consumo.*kwh/, /^valor$/], [/impress/, 'impressoes', /^competencia2$/, /consumo.*und/], [/reciclagem/, 'reciclagem', /^data$/, /peso/]];
+  function outroTema(row, r) {
+    const m = MAPA.find(x => x[0].test(norm(row[cT]))); if (!m) return false;
+    const [, tema, reD, reQ, reV] = m, d = dt(row[col(reD)]), q = toNum(row[col(reQ)]), un = String(row[cU] ?? '').trim().toUpperCase();
+    if (!un || !d || q == null || q < 0 || d.getFullYear() < 2015) { errors.push(`Linha ${r + 1}: unidade, data ou quantidade ausente (${tema}).`); return false; }
+    const tipo = tema === 'reciclagem' ? String(row[col(/^tipo$/)] ?? '').trim().toUpperCase() : '';
+    const valor = reV ? toNum(row[col(reV)]) : null, ts = (dt(row[cTs]) || 0).valueOf();
+    const k = [tema, d.getFullYear(), d.getMonth() + 1, un, tipo].join('|'), old = temas.get(k);
+    if (!old || (!somar && ts >= old.ts)) temas.set(k, { ts, tema, ano: d.getFullYear(), mes: d.getMonth() + 1, unidade: un, tipo, quantidade: q, valor });
+    else if (somar) { old.quantidade = Math.round((old.quantidade + q) * 100) / 100; if (valor != null) old.valor = Math.round(((old.valor || 0) + valor) * 100) / 100; }
+    return true;
+  }
   for (let r = h + 1; r < aoa.length; r++) {
     const row = aoa[r]; if (!row || row.every(c => c == null || c === '')) continue;
-    if (!/agua/.test(norm(row[cT]))) { outros++; continue; }
+    if (!/agua/.test(norm(row[cT]))) { outros += outroTema(row, r) ? 1 : 0; continue; }
     const un = String(row[cU] ?? '').trim().toUpperCase(), d = cD.map(i => dt(row[i])).find(Boolean);
     const v = toNum(String(row[cV] ?? '').replace(/['"]/g, ''));
     if (!un || !d || v == null) { errors.push(`Linha ${r + 1}: unidade, competência ou consumo ausente.`); continue; }
@@ -87,9 +104,11 @@ function parseForm(aoa, h) {
   }
   for (const x of best.values()) if (x.consumo < 0) { errors.push(`${x.unidade} ${MESES[x.mes - 1]}/${x.ano}: total negativo (${x.consumo}).`); best.delete(`${x.unidade}|${x.ano}|${x.mes}`); }
   const rows = [...best.values()].map(({ ts, ...x }) => x).sort((a, b) => a.ano - b.ano || a.mes - b.mes || a.unidade.localeCompare(b.unidade));
-  const notes = [`Formulário reconhecido: usei só "Água e Saneamento" (${outros} respostas de energia, impressões e reciclagem foram ignoradas).`];
+  const extra = [...temas.values()].map(({ ts, ...x }) => x);
+  const n = t => extra.filter(x => x.tema === t).length;
+  const notes = [`Formulário reconhecido: ${rows.length} lançamentos de água, ${n('energia')} de energia, ${n('impressoes')} de impressões e ${n('reciclagem')} de reciclagem. A prévia abaixo mostra a água.`];
   if (reenvios) notes.push(`${reenvios} envio(s) repetido(s) para a mesma unidade e mês: ${somar ? 'valores somados, como no Power BI' : 'valeu o envio mais recente'}.`);
-  PARSED = { rows, errors: [...notes, ...errors], fmt: 'formulário' }; show();
+  PARSED = { rows, temas: extra, errors: [...notes, ...errors], fmt: 'formulário' }; show();
 }
 
 function show() {
@@ -97,19 +116,23 @@ function show() {
   $('#stats').innerHTML = [[rows.length, 'lançamentos'], [us.size, 'unidades'], [ys.join(', ') || '—', 'ano(s)'], [nf(rows.reduce((a, r) => a + r.consumo, 0), 2), 'm³ no total']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
   $('#pv').innerHTML = rows.slice(0, 120).map(r => `<tr><td>${r.ano}</td><td>${MESES[r.mes - 1]}</td><td><b>${esc(r.unidade)}</b></td><td class="n">${nf(r.consumo, 2)}</td><td class="n">${r.colaboradores ?? ''}</td></tr>`).join('');
   $('#errs').innerHTML = errors.slice(0, 8).map(e => '' + esc(e)).join('<br>') + (errors.length > 8 ? `<br>… e mais ${errors.length - 8}` : '');
-  $('#go').disabled = !rows.length;
+  $('#go').disabled = !rows.length && !PARSED.temas?.length;
 }
 
 async function go() {
-  const { rows } = PARSED; if (!rows.length) return;
+  const { rows, temas = [] } = PARSED; if (!rows.length && !temas.length) return;
   const modo = $('#modo').value, anos = [...new Set(rows.map(r => r.ano))];
-  if (modo === 'substituirAno' && !confirm(`Isso apaga TODOS os lançamentos de ${anos.join(', ')} antes de importar. Continuar?`)) return;
+  if (modo === 'substituirAno' && !confirm(`Isso apaga TODOS os lançamentos de água de ${anos.join(', ')} antes de importar. Continuar?`)) return;
   try {
     // substituirAno aceita um ano por chamada
     let res = { novos: 0, atualizados: 0, removidos: 0, erros: [] };
-    for (const a of modo === 'substituirAno' ? anos : [null]) {
+    for (const a of !rows.length ? [] : modo === 'substituirAno' ? anos : [null]) {
       const r = await API.bulk({ rows: a ? rows.filter(x => x.ano === a) : rows, modo, ano: a });
       res.novos += r.novos; res.atualizados += r.atualizados; res.removidos += r.removidos; res.erros.push(...r.erros);
+    }
+    for (let i = 0; i < temas.length; i += 1000) {
+      const r = await API.j('/api/temas', API.json('POST', { rows: temas.slice(i, i + 1000) }));
+      res.novos += r.novos; res.atualizados += r.atualizados;
     }
     toast(`Importado: ${res.novos} novos · ${res.atualizados} atualizados${res.removidos ? ' · ' + res.removidos + ' removidos' : ''}`);
     $('#after').hidden = true; $('#file').value = '';

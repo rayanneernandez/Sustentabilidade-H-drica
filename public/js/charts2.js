@@ -292,7 +292,7 @@ function renderInsights(items) {
   const tag = { crit: 'Crítico', warn: 'Atenção', info: 'Informação', ok: 'OK' }, n = c => items.filter(i => i.sev === c).length;
   return `<div class="isum"><span class="ib crit">${n('crit')} críticos</span><span class="ib warn">${n('warn')} atenção</span><span class="ib info">${n('info') + n('ok')} informativos</span></div>
   <div class="ins big">${items.map(i => `<div class="i ${i.sev}"><div class="it"><span class="ib ${i.sev}">${tag[i.sev]}</span><b>${i.title}</b></div><div>${i.text}</div><div class="ia">${i.action}</div></div>`).join('')}</div>
-  <details class="how"><summary>Como funciona — sem IA, sem internet</summary>
+  <details class="how"><summary>Como funciona</summary>
     <ul><li><b>Pico atípico:</b> mês acima de 3,5 desvios robustos (mediana e MAD do histórico da própria unidade), pelo menos 1,5× a mediana e 15 m³ de excesso. Crítico se passar de 3× e 100 m³.</li>
     <li><b>Queda abrupta:</b> mesmo desvio para baixo, abaixo de 35% da mediana (unidades com mediana de 40 m³ ou mais).</li>
     <li><b>Valor repetido:</b> o mesmo valor por 4 meses seguidos (ou 2, se for 5× a mediana) indica estimativa, não leitura.</li>

@@ -1,0 +1,170 @@
+{
+ "unidade": "ERJ",
+ "tarifa": 24.5,
+ "fonte": "Minuta da dissertação de Andrea Sumie Wadamori (versão de 22/12/2026), Tabelas 1 e 2.",
+ "marcos": [
+  {
+   "ano": 2015,
+   "nome": "I Seminário Dia Mundial da Água & Rocinha",
+   "custo": 3500,
+   "volume": 1100,
+   "social": 15000
+  },
+  {
+   "ano": 2015,
+   "nome": "3ª Semana Meio Ambiente - Foco Hídrico ERJ",
+   "custo": 2500,
+   "volume": 850,
+   "social": 11000
+  },
+  {
+   "ano": 2016,
+   "nome": "II Seminário Dia Mundial da Água ERJ",
+   "custo": 3000,
+   "volume": 950,
+   "social": 12500
+  },
+  {
+   "ano": 2016,
+   "nome": "IV Semana Meio Ambiente & Parceria COOMUB",
+   "custo": 2200,
+   "volume": 800,
+   "social": 10000
+  },
+  {
+   "ano": 2017,
+   "nome": "III Seminário Dia Água & Licitações Verdes",
+   "custo": 4000,
+   "volume": 1050,
+   "social": 14000
+  },
+  {
+   "ano": 2018,
+   "nome": "IV Seminário Dia Água & VI Semana Meio Amb.",
+   "custo": 3500,
+   "volume": 1100,
+   "social": 13500
+  },
+  {
+   "ano": 2019,
+   "nome": "V Seminário Dia Água & VII Semana Meio Amb.",
+   "custo": 3800,
+   "volume": 1200,
+   "social": 15000
+  },
+  {
+   "ano": 2020,
+   "nome": "Campanha Consumo Responsável (Teletrabalho)",
+   "custo": 1200,
+   "volume": 1500,
+   "social": 8000
+  },
+  {
+   "ano": 2022,
+   "nome": "Reocupação Consciente ERJ & Reciclagem",
+   "custo": 2800,
+   "volume": 1250,
+   "social": 13000
+  },
+  {
+   "ano": 2023,
+   "nome": "Painel SGB Sustentável & Cine-Pipoca ERJ",
+   "custo": 3200,
+   "volume": 1146,
+   "social": 14500
+  },
+  {
+   "ano": 2024,
+   "nome": "Ação Bebedouros 'Sem Água?' & Natal MCTer",
+   "custo": 4500,
+   "volume": 1260,
+   "social": 18000
+  },
+  {
+   "ano": 2025,
+   "nome": "Varredura Caça-Vazamentos & MCTer/A3P",
+   "custo": 4800,
+   "volume": 1383,
+   "social": 20000
+  }
+ ],
+ "serie": [
+  {
+   "ano": 2015,
+   "efetivo": 450,
+   "consumo": 6200,
+   "impressoes": null,
+   "reciclagem": 1680
+  },
+  {
+   "ano": 2016,
+   "efetivo": 440,
+   "consumo": 5800,
+   "impressoes": null,
+   "reciclagem": 10525
+  },
+  {
+   "ano": 2017,
+   "efetivo": 430,
+   "consumo": 5200,
+   "impressoes": null,
+   "reciclagem": 9350
+  },
+  {
+   "ano": 2018,
+   "efetivo": 420,
+   "consumo": 5400,
+   "impressoes": null,
+   "reciclagem": 9195
+  },
+  {
+   "ano": 2019,
+   "efetivo": 410,
+   "consumo": 5900,
+   "impressoes": 629773,
+   "reciclagem": 14603
+  },
+  {
+   "ano": 2020,
+   "efetivo": 390,
+   "consumo": 3100,
+   "impressoes": 159330,
+   "reciclagem": 6191
+  },
+  {
+   "ano": 2021,
+   "efetivo": 380,
+   "consumo": 2400,
+   "impressoes": 112000,
+   "reciclagem": 1970
+  },
+  {
+   "ano": 2022,
+   "efetivo": 375,
+   "consumo": 4200,
+   "impressoes": 145000,
+   "reciclagem": 9987
+  },
+  {
+   "ano": 2023,
+   "efetivo": 373,
+   "consumo": 5164,
+   "impressoes": 173103,
+   "reciclagem": 11074
+  },
+  {
+   "ano": 2024,
+   "efetivo": 368,
+   "consumo": 5679,
+   "impressoes": 210000,
+   "reciclagem": 30807
+  },
+  {
+   "ano": 2025,
+   "efetivo": 308,
+   "consumo": 6232,
+   "impressoes": 180000,
+   "reciclagem": 32000
+  }
+ ]
+}

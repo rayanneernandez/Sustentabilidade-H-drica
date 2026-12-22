@@ -1,13 +1,13 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sustentabilidade SGB-CPRM · Cadastro</title>
+<title>SGB Água &amp; Valor Social · Cadastro</title>
 <link rel="stylesheet" href="/css/app.css">
 <style>
 .pg{display:flex;justify-content:space-between;align-items:flex-end;gap:10px 24px;flex-wrap:wrap;padding:16px 0 0;border-bottom:1px solid var(--card-b);margin-bottom:14px}
-.pg h1{font-family:var(--disp);font-size:22px;letter-spacing:-.01em;color:#0a3a55}
+.pg h1{font-family:var(--disp);font-size:22px;letter-spacing:-.01em;color:var(--strong)}
 .pg p{color:var(--mut);margin-top:2px;font-size:13.5px;padding-bottom:10px}
 .tabs{display:flex;gap:0;margin:0}
 .tabs button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;color:var(--mut);padding:10px 16px;font:inherit;font-size:14px;cursor:pointer}
@@ -22,14 +22,14 @@
 .mbox{width:min(560px,100%);padding:22px 24px 24px;animation:pop .2s ease both;box-shadow:0 30px 70px -20px rgba(0,0,0,.5)}
 @keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}}
 .mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-.mhead h2{font-family:var(--disp);font-size:19px;color:#0a3a55}
-.mx{width:34px;height:34px;border-radius:8px;border:0;background:#eef3f7;color:var(--mut);font-size:22px;line-height:1;cursor:pointer}.mx:hover{background:#e0e9f0;color:var(--tx)}
+.mhead h2{font-family:var(--disp);font-size:19px;color:var(--strong)}
+.mx{width:34px;height:34px;border-radius:8px;border:0;background:var(--soft);color:var(--mut);font-size:22px;line-height:1;cursor:pointer}.mx:hover{background:var(--soft);color:var(--tx)}
 .mform{display:grid;grid-template-columns:1fr 1fr;gap:14px}.mform .full{grid-column:1/-1}
 .mform .exw{display:flex;align-items:flex-end}
-.mform input:disabled,.mform select:disabled{background:#f1f5f9;color:var(--mut)}
+.mform input:disabled,.mform select:disabled{background:var(--soft);color:var(--mut)}
 .macts{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
-.ib{width:32px;height:32px;border-radius:8px;border:1px solid var(--card-b);background:#fff;color:var(--mut);cursor:pointer;display:inline-grid;place-items:center;transition:.15s}
-.ib:hover{color:var(--acc);border-color:var(--acc)}.ib.dng:hover{color:var(--bad);border-color:#e7b4b7;background:#fdf1f1}
+.ib{width:32px;height:32px;border-radius:8px;border:1px solid var(--card-b);background:var(--card);color:var(--mut);cursor:pointer;display:inline-grid;place-items:center;transition:.15s}
+.ib:hover{color:var(--acc);border-color:var(--acc)}.ib.dng:hover{color:var(--bad);border-color:#e7b4b7;background:#c0262d14}
 td.ob{max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut)}
 .nm2{color:var(--mut);font-size:12.5px;margin-left:6px}
 @media(max-width:560px){.mform{grid-template-columns:1fr}}
@@ -37,11 +37,11 @@ td.ob{max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 .gridwrap{overflow:auto;max-height:calc(100vh - 262px);min-height:220px;border-radius:10px}
 .gridwrap input{padding:7px 8px;font-size:13.5px;text-align:right;min-width:62px;border-radius:8px}
 .gridwrap input.dirty{border-color:var(--warn);background:#d9770618}
-#gt td:first-child,#gt th:first-child{position:sticky;left:0;background:#fff;z-index:2;font-weight:600;white-space:nowrap}
+#gt td:first-child,#gt th:first-child{position:sticky;left:0;background:var(--card);z-index:2;font-weight:600;white-space:nowrap}
 #gt th:first-child{z-index:3}
 .hint{font-size:12.5px;color:var(--mut);margin-top:10px;line-height:1.5}
 .mini{display:grid;gap:6px}
-.mini .m{display:flex;justify-content:space-between;gap:10px;padding:7px 12px;border-radius:6px;background:#f5f8fb;border:1px solid var(--card-b);font-size:13px}
+.mini .m{display:flex;justify-content:space-between;gap:10px;padding:7px 12px;border-radius:6px;background:var(--soft);border:1px solid var(--card-b);font-size:13px}
 .big{font-family:var(--disp);font-size:42px;font-weight:700}
 /* visual compacto */
 .wrap{max-width:1180px}

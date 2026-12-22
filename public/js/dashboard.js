@@ -1,4 +1,4 @@
-﻿const S = { data: [], cfg: { metas: {}, unidades: {} }, ano: null, de: 1, ate: 12, units: new Set(), mode: 'total', hmScale: 'row', unitOpen: false, first: true };
+const S = { data: [], cfg: { metas: {}, unidades: {} }, ano: null, de: 1, ate: 12, units: new Set(), mode: 'total', hmScale: 'row', unitOpen: false, first: true };
 
 (async function init() {
   shell('/');
@@ -77,7 +77,7 @@ function render() {
   </div>
   <nav class="subnav noprint"><a href="#evolucao">Evolução</a><a href="#comparar">Comparativos</a><a href="#unidades">Unidades</a><a href="#detalhe">Detalhamento</a></nav>
 
-  <section id="resumo" class="card reveal" style="margin-top:14px"><div class="head"><div><h3>Resumo executivo</h3><div class="sub" style="margin:0">Análise gerada automaticamente a partir dos dados lançados</div></div><span class="local">Regras estatísticas · sem IA externa</span></div>${resumo(C, meta, EN)}</section>
+  <section id="resumo" class="card reveal" style="margin-top:14px"><div class="head"><div><h3>Resumo executivo</h3><div class="sub" style="margin:0">Análise gerada automaticamente a partir dos dados lançados</div></div></div>${resumo(C, meta, EN)}</section>
 
   <h2 class="sec" id="comparar">Comparativos entre anos</h2>
   <div class="row r3" style="margin-top:0">
